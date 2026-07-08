@@ -96,7 +96,7 @@ _TODO_VALID_STATUSES: frozenset[str] = frozenset({"pending", "in_progress", "com
 _TODO_VALID_PRIORITIES: frozenset[str] = frozenset({"high", "medium", "low"})
 
 
-def create_todo_tools() -> list[AgentTool]:
+def create_todo_tools() -> tuple[AgentTool, AgentTool]:
     """Create the ``todo_write`` and ``todo_read`` tools with shared in-memory state.
 
     Both tools share the same todo list for the lifetime of the returned
@@ -104,10 +104,10 @@ def create_todo_tools() -> list[AgentTool]:
     with a fresh list; the two pairs do not share state.
     """
     state: list[dict[str, JSONValue]] = []
-    return [
+    return (
         _create_todo_write_definition(state).to_agent_tool(),
         _create_todo_read_definition(state).to_agent_tool(),
-    ]
+    )
 
 
 def _create_todo_write_definition(

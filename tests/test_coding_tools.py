@@ -378,15 +378,15 @@ async def test_todo_write_rejects_non_list_todos() -> None:
 @pytest.mark.anyio
 async def test_todo_write_accepts_json_string_todos() -> None:
     write_tool, read_tool = create_todo_tools()
-    todos_json = json.dumps(
-        [{"id": "1", "content": "From JSON string", "status": "pending", "priority": "low"}]
-    )
+    expected = {"id": "1", "content": "From JSON string", "status": "pending", "priority": "low"}
+    todos_json = json.dumps([expected])
 
     result = await write_tool.execute({"todos": todos_json})
     assert result.ok is True
 
     read_result = await read_tool.execute({})
-    assert "From JSON string" in read_result.content
+    parsed = json.loads(read_result.content)
+    assert parsed == [expected]
 
 
 @pytest.mark.anyio
